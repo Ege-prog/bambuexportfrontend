@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Sector {
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique
+  nameEn        String
+  nameTr        String
+  iconName      String
+  descriptionEn String
+  descriptionTr String
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@map("sectors")
+}
+
+model Category {
+  id              Int       @id @default(autoincrement())
+  slug            String    @unique
+  nameEn          String
+  nameTr          String
+  shortDescEn     String    @default("")
+  shortDescTr     String    @default("")
+  detailedDescEn  String    @default("")
+  detailedDescTr  String    @default("")
+  imageUrl        String    @default("")
+  sectorIds       Int[]
+  usageAreas      Json      @default("[]")
+  features        Json      @default("[]")
+  exampleProducts Json      @default("[]")
+  sortOrder       Int       @default(0)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  products        Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id            Int                 @id @default(autoincrement())
+  categoryId    Int
+  category      Category            @relation(fields: [categoryId], references: [id])
+  slug          String              @unique
+  nameEn        String
+  nameTr        String
+  casNumber     String?
+  formula       String?
+  purityEn      String              @default("")
+  purityTr      String              @default("")
+  packagingEn   String              @default("")
+  packagingTr   String              @default("")
+  descriptionEn String              @default("")
+  descriptionTr String              @default("")
+  applications  Json                @default("[]")
+  sortOrder     Int                 @default(0)
+  isActive      Boolean             @default(true)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  submissions   ContactSubmission[]
+
+  @@index([categoryId])
+  @@index([casNumber])
+  @@map("products")
+}
+
+model ContactSubmission {
+  id          String    @id @default(uuid())
+  fullName    String
+  email       String
+  subject     String
+  message     String
+  productId   Int?
+  product     Product?  @relation(fields: [productId], references: [id])
+  status      String    @default("new")
+  ipAddress   String?
+  submittedAt DateTime  @default(now())
+  readAt      DateTime?
+
+  @@index([status])
+  @@index([submittedAt])
+  @@map("contact_submissions")
+}
+
+model AdminUser {
+  id            Int                 @id @default(autoincrement())
+  email         String              @unique
+  passwordHash  String
+  fullName      String
+  role          String              @default("admin")
+  isActive      Boolean             @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime            @default(now())
+  refreshTokens AdminRefreshToken[]
+
+  @@map("admin_users")
+}
+
+model AdminRefreshToken {
+  id          Int        @id @default(autoincrement())
+  adminUserId Int
+  adminUser   AdminUser  @relation(fields: [adminUserId], references: [id])
+  tokenHash   String     @unique
+  expiresAt   DateTime
+  createdAt   DateTime   @default(now())
+  revokedAt   DateTime?
+
+  @@index([adminUserId])
+  @@map("admin_refresh_tokens")
+}

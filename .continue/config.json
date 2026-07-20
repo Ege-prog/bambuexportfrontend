@@ -1,0 +1,14 @@
+{
+  "models": [
+    {
+      "title": "Qwen",
+      "provider": "ollama",
+      "model": "qwen3.5:9b"
+    }
+  ],
+  "contextProviders": [
+    {
+      "name": "codebase"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Bambu Export",
+  "description": "B2B importer and exporter of industrial chemicals in Turkey. Premium multilingual platform featuring product catalogs, sectors, RFQ quotes, and lead generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

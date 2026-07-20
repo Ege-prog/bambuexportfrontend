@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-navy-950: #040814; /* Deep premium royal dark navy */
+  --color-navy-900: #0a1128; /* Corporate solid navy */
+  --color-navy-800: #121e3a; /* Dark steel blue/navy */
+  --color-navy-700: #1c2e55; /* Medium B2B navy */
+  --color-navy-600: #2a437a; /* Lighter slate navy */
+  
+  --color-brand-orange: #f25a09; /* Deep brilliant amber-orange */
+  --color-brand-orange-hover: #d14600; /* Rich burnt orange */
+  --color-brand-orange-light: #ff7e38; /* Soft golden orange */
+
+  --color-emerald-primary: var(--color-brand-orange);
+  --color-emerald-hover: var(--color-brand-orange-hover);
+  --color-emerald-light: var(--color-brand-orange-light);
+}
+
+@layer base {
+  body {
+    @apply font-sans text-slate-200 bg-navy-950 antialiased selection:bg-emerald-primary/30;
+  }
+}
+
+/* Custom glassmorphism or custom styles if needed */
+.glass-panel {
+  background: rgba(10, 17, 40, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Premium ambient glow effect with copper accents */
+.premium-glow {
+  position: relative;
+}
+.premium-glow::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(90deg, #f25a09, #ff7e38, #d14600);
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.premium-glow:hover::before {
+  opacity: 0.15;
+}
+
+/* Custom premium scrollbar in obsidian and copper styles */
+html {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a1128;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #121e3a;
+  border-radius: 9999px;
+  border: 2px solid #0a1128;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f25a09;
+}
+
+/* Elegant text and card hover states */
+.premium-hover-card {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.premium-hover-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 20px 40px -15px rgba(242, 90, 9, 0.15);
+}
+
+/* Shimmer animation for high-fidelity skeleton loaders */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-bg {
+  background: linear-gradient(90deg, #1c1917 25%, #2b2623 37%, #1c1917 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+/* Ensure absolute 16px safe zone padding on mobile/ultra-small screens */
+#main-content-wrapper {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+@media (min-width: 640px) {
+  #main-content-wrapper {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  #main-content-wrapper {
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+  }
+}
+
+
