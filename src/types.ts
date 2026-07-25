@@ -21,7 +21,7 @@ export interface Sector {
   id: string;
   name_en: string;
   name_tr: string;
-  iconName: string; // references lucide icon string
+  iconName: string; // lowercase id resolved via src/lib/iconMap.ts (see resolveIconId)
   description_en: string;
   description_tr: string;
   keyProducts_en: string[];

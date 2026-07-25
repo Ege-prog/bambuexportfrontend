@@ -1,20 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Paintbrush, Droplet, Scissors, Waves, Apple, Cpu, Layers, Sprout, Shield, Building2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Language, Sector } from '../types';
-
-const sectorIconMap: { [key: string]: React.ComponentType<any> } = {
-  Paintbrush,
-  Droplet,
-  Scissors,
-  Waves,
-  Apple,
-  Cpu,
-  Layers,
-  Sprout,
-  Shield,
-  Building2
-};
+import { DynamicIcon } from './DynamicIcon';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -89,8 +77,6 @@ export default function Sectors({
           viewport={{ once: true, margin: "-100px" }}
         >
           {sectors.map((sector) => {
-            const IconComponent = sectorIconMap[sector.iconName] || Layers;
-
             const name = lang === 'en' ? sector.name_en : sector.name_tr;
             const desc = lang === 'en' ? sector.description_en : sector.description_tr;
             const keyProductsList = lang === 'en' ? sector.keyProducts_en : sector.keyProducts_tr;
@@ -116,7 +102,7 @@ export default function Sectors({
                   {/* Icon & Title */}
                   <div className="flex items-center gap-4 mb-5">
                     <div className="p-3 rounded-md bg-white/5 border border-white/10 text-slate-200 group-hover:text-brand-orange transition-colors duration-200">
-                      <IconComponent className="w-5 h-5" aria-hidden="true" />
+                      <DynamicIcon name={sector.iconName} className="w-5 h-5" />
                     </div>
                     <h3 className="font-display font-semibold text-lg sm:text-xl text-white leading-tight">
                       {name}

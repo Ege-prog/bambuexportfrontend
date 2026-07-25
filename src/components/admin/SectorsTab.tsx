@@ -2,12 +2,14 @@ import { useState, useEffect, useCallback, useRef, FormEvent } from 'react';
 import {
   Compass, Search, Plus, Pencil, Trash2, X, Loader2,
   ChevronLeft, ChevronRight, Check, AlertTriangle,
-  Paintbrush, Droplet, Scissors, Waves, Apple, Cpu, Layers, Sprout, Shield, Building2,
 } from 'lucide-react';
 import { adminFetch } from '../../lib/adminApi';
 import { useToast } from './Toast';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 import { ModalShell } from './ModalShell';
+import { IconPicker } from './IconPicker';
+import { DynamicIcon } from '../DynamicIcon';
+import { DEFAULT_ICON_ID } from '../../lib/iconMap';
 import { Language } from '../../types';
 import { t } from '../../lib/adminTranslations';
 
@@ -43,7 +45,7 @@ interface FormState {
 }
 
 const EMPTY_FORM: FormState = {
-  nameEn: '', nameTr: '', iconName: '',
+  nameEn: '', nameTr: '', iconName: DEFAULT_ICON_ID,
   descriptionEn: '', descriptionTr: '',
   sortOrder: 0,
   isActive: true,
@@ -53,15 +55,6 @@ const EMPTY_FORM: FormState = {
 
 const INP = 'w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 transition-all';
 const LBL = 'block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1';
-
-const sectorIconMap: { [key: string]: React.ComponentType<{ className?: string }> } = {
-  Paintbrush, Droplet, Scissors, Waves, Apple, Cpu, Layers, Sprout, Shield, Building2,
-};
-
-function SectorIcon({ name, className }: { name: string; className?: string }) {
-  const Icon = sectorIconMap[name] ?? Layers;
-  return <Icon className={className} />;
-}
 
 // ── Modal ────────────────────────────────────────────────────────────────────
 
@@ -174,17 +167,7 @@ function SectorModal({
             {/* Icon */}
             <div>
               <label className={LBL}>{t(lang, 'form.iconName')}</label>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                  <SectorIcon name={form.iconName} className="w-5 h-5 text-slate-400" />
-                </div>
-                <input
-                  className={`${INP} flex-1`}
-                  value={form.iconName}
-                  onChange={e => set('iconName', e.target.value)}
-                  placeholder={t(lang, 'form.iconPlaceholder')}
-                />
-              </div>
+              <IconPicker value={form.iconName} onChange={id => set('iconName', id)} />
               <p className="text-[11px] text-slate-500 mt-1">{t(lang, 'form.iconHelp')}</p>
             </div>
 
@@ -424,7 +407,7 @@ export default function SectorsTab({ contentLang: lang }: { contentLang: Languag
                 <tr key={s.id} className="hover:bg-white/5 transition-colors">
                   <td className="px-5 py-3">
                     <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
-                      <SectorIcon name={s.iconName} className="w-4.5 h-4.5 text-slate-400" />
+                      <DynamicIcon name={s.iconName} className="w-4.5 h-4.5 text-slate-400" />
                     </div>
                   </td>
                   <td className="px-4 py-3">

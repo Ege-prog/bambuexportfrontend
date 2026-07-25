@@ -175,10 +175,10 @@ const DICT: Record<string, Record<Language, string>> = {
   'form.briefEnglishDescPh': { en: 'Brief English description…', tr: 'Kısa İngilizce açıklama…' },
   'form.kisaTurkceDescPh':   { en: 'Kısa Türkçe açıklama…', tr: 'Kısa Türkçe açıklama…' },
   'form.sortOrder':       { en: 'Sort Order',        tr: 'Sıralama' },
-  'form.iconName':        { en: 'Icon Name *',       tr: 'Simge Adı *' },
-  'form.iconPlaceholder': { en: 'e.g. Sprout, Shield, Cpu', tr: 'örn. Sprout, Shield, Cpu' },
-  'form.iconHelp':        { en: 'Must match a lucide-react icon name. Falls back to a generic icon if unrecognized.', tr: 'Bir lucide-react simge adıyla eşleşmelidir. Tanınmazsa genel bir simgeye döner.' },
-  'form.requiredIconName': { en: 'Icon name is required.', tr: 'Simge adı gereklidir.' },
+  'form.iconName':        { en: 'Icon *',       tr: 'Simge *' },
+  'form.iconPlaceholder': { en: 'Search icons...', tr: 'Simge ara...' },
+  'form.iconHelp':        { en: 'Pick a matching icon. Unrecognized values fall back to a generic icon.', tr: 'Uygun bir simge seçin. Tanınmayan değerler genel bir simgeye döner.' },
+  'form.requiredIconName': { en: 'Icon is required.', tr: 'Simge gereklidir.' },
 };
 
 export function t(lang: Language, key: string): string {

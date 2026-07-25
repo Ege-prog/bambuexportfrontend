@@ -1,24 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Mail, X, ChevronRight, Layers, Award, CheckCircle, Paintbrush, Droplet, Scissors, Waves, Apple, Cpu, LayoutGrid, Sprout, Shield, Building2 } from 'lucide-react';
+import { Search, Mail, X, ChevronRight, Layers, Award, CheckCircle, LayoutGrid } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Language, Product, Sector } from '../types';
 import { productDetails } from '../data/productDetails';
+import { DynamicIcon } from './DynamicIcon';
 import heroBg from '../assets/images/bambu_hero_banner_1783032713606.jpg';
-
-const sectorIconMap: { [key: string]: React.ComponentType<any> } = {
-  Paintbrush,
-  Droplet,
-  Scissors,
-  Waves,
-  Apple,
-  Cpu,
-  Layers,
-  LayoutGrid,
-  Sprout,
-  Shield,
-  Building2
-};
 
 const categorySectorMap: Record<string, string[]> = {
   'c-alkoller': ['paint', 'packaging', 'agriculture'],
@@ -625,7 +612,6 @@ export default function Products({
 
             {/* Individual Sector Tabs */}
             {sectors.map((sector) => {
-              const IconComponent = sectorIconMap[sector.iconName] || Cpu;
               const sectorName = lang === 'en' ? sector.name_en : sector.name_tr;
               const isActive = selectedSectorId === sector.id;
 
@@ -640,7 +626,7 @@ export default function Products({
                       : 'bg-navy-900 border-white/10 text-slate-300 hover:border-white/30 hover:text-white'
                   }`}
                 >
-                  <IconComponent className="w-4 h-4" aria-hidden="true" />
+                  <DynamicIcon name={sector.iconName} className="w-4 h-4" />
                   <span>{sectorName}</span>
                 </button>
               );
