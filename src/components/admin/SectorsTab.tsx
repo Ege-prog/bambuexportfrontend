@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, FormEvent } from 'react';
 import {
-  Compass, Search, Plus, Pencil, Trash2, X, Loader2,
+  Compass, Search, Plus, Pencil, Trash2, X, Loader2, Layers,
   ChevronLeft, ChevronRight, Check, AlertTriangle,
 } from 'lucide-react';
 import { adminFetch } from '../../lib/adminApi';
@@ -8,6 +8,7 @@ import { useToast } from './Toast';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 import { ModalShell } from './ModalShell';
 import { IconPicker } from './IconPicker';
+import { SectorCategoriesModal } from './SectorCategoriesModal';
 import { DynamicIcon } from '../DynamicIcon';
 import { DEFAULT_ICON_ID } from '../../lib/iconMap';
 import { Language } from '../../types';
@@ -313,6 +314,7 @@ export default function SectorsTab({ contentLang: lang }: { contentLang: Languag
   const [data,    setData]    = useState<SectorsPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [modal,   setModal]   = useState<'new' | Sector | null>(null);
+  const [viewingCategories, setViewingCategories] = useState<Sector | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -416,13 +418,17 @@ export default function SectorsTab({ contentLang: lang }: { contentLang: Languag
                       const secondary = lang === 'tr' ? s.nameEn : s.nameTr;
                       const desc = lang === 'tr' ? (s.descriptionTr || s.descriptionEn) : s.descriptionEn;
                       return (
-                        <>
-                          <div className="font-semibold text-white">{primary}</div>
+                        <button
+                          onClick={() => setViewingCategories(s)}
+                          title={t(lang, 'sectors.viewCategories')}
+                          className="text-left"
+                        >
+                          <div className="font-semibold text-white hover:text-brand-orange transition-colors">{primary}</div>
                           {secondary && <div className="text-xs text-slate-500">{secondary}</div>}
                           {desc && (
                             <div className="text-xs text-slate-400 truncate max-w-xs mt-0.5">{desc}</div>
                           )}
-                        </>
+                        </button>
                       );
                     })()}
                   </td>
@@ -438,6 +444,13 @@ export default function SectorsTab({ contentLang: lang }: { contentLang: Languag
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => setViewingCategories(s)}
+                        title={t(lang, 'sectors.viewCategories')}
+                        className="p-1.5 text-slate-400 hover:text-brand-orange hover:bg-brand-orange/10 rounded-lg transition"
+                      >
+                        <Layers className="w-3.5 h-3.5" />
+                      </button>
                       <button
                         onClick={() => setModal(s)}
                         title={t(lang, 'common.edit')}
@@ -477,6 +490,15 @@ export default function SectorsTab({ contentLang: lang }: { contentLang: Languag
           lang={lang}
           onClose={() => setModal(null)}
           onSaved={handleSaved}
+        />
+      )}
+
+      {/* Categories within a sector */}
+      {viewingCategories && (
+        <SectorCategoriesModal
+          sector={viewingCategories}
+          lang={lang}
+          onClose={() => setViewingCategories(null)}
         />
       )}
 

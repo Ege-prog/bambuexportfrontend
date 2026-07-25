@@ -1,16 +1,16 @@
 # Graph Report - the_actual_website  (2026-07-25)
 
 ## Corpus Check
-- 60 files · ~210,954 words
+- 62 files · ~213,775 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 360 nodes · 545 edges · 25 communities (18 shown, 7 thin omitted)
+- 375 nodes · 600 edges · 26 communities (19 shown, 7 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.77)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `65873bc4`
+- Built from commit: `14150314`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -38,18 +38,19 @@
 - Admin Upload Test Image
 - Corrupt Upload Artifact
 - Chemicals Sector Hero Image
+- SubmissionsTab.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `Language` - 29 edges
-2. `t()` - 20 edges
-3. `adminFetch()` - 15 edges
-4. `compilerOptions` - 15 edges
-5. `useToast()` - 12 edges
+1. `Language` - 31 edges
+2. `t()` - 27 edges
+3. `adminFetch()` - 22 edges
+4. `useToast()` - 17 edges
+5. `compilerOptions` - 15 edges
 6. `scripts` - 8 edges
 7. `Product` - 8 edges
-8. `SubmissionsTab()` - 7 edges
-9. `resolveIconId()` - 7 edges
-10. `useDebouncedValue()` - 7 edges
+8. `DynamicIcon()` - 7 edges
+9. `SubmissionsTab()` - 7 edges
+10. `resolveIconId()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Disallow: /api/` --semantically_similar_to--> `src/routes/public.ts (/api/public/*, no auth)`  [INFERRED] [semantically similar]
@@ -70,15 +71,15 @@
 - **Express request routing across public/contact/admin/static/SPA fallback** — claude_md_express_server, claude_md_public_api_routes, claude_md_contact_route, claude_md_admin_routes, claude_md_uploads_static, claude_md_vite_dev_middleware [EXTRACTED 1.00]
 - **Admin route access protected at crawler and application layers** — public_robots_txt_admin_disallow, claude_md_requireadmin_middleware, claude_md_admin_routes, claude_md_admin_auth_flow [INFERRED 0.75]
 
-## Communities (25 total, 7 thin omitted)
+## Communities (26 total, 7 thin omitted)
 
 ### Community 0 - "Admin Panel Tabs & Utilities"
-Cohesion: 0.06
-Nodes (54): AdminApp(), AdminInfo, AdminDashboard(), Props, Tab, TABS, AdminLogin(), Props (+46 more)
+Cohesion: 0.08
+Nodes (50): AdminApp(), AdminDashboard(), Tab, TABS, CategoriesTab(), CatsPage, DeleteCell(), Category (+42 more)
 
 ### Community 1 - "Express Backend & API Routes"
 Cohesion: 0.06
-Nodes (26): globalForPrisma, getClient(), sendContactNotification(), AdminPayload, Express, Request, requireAdmin(), router (+18 more)
+Nodes (27): globalForPrisma, getClient(), sendContactNotification(), AdminPayload, Express, Request, requireAdmin(), router (+19 more)
 
 ### Community 2 - "Public/Admin UI Shell Components"
 Cohesion: 0.13
@@ -90,7 +91,7 @@ Nodes (35): bcryptjs, dependencies, bcryptjs, dotenv, express, @google/genai, js
 
 ### Community 4 - "Public Site Sections & Static Data"
 Cohesion: 0.06
-Nodes (39): About, App(), Contact, getPageFromPath(), Products, AboutProps, bentoLeftVariants, bentoRightVariants (+31 more)
+Nodes (43): About, App(), Contact, getPageFromPath(), Products, AboutProps, bentoLeftVariants, bentoRightVariants (+35 more)
 
 ### Community 5 - "Dev Tooling & Build Dependencies"
 Cohesion: 0.08
@@ -136,6 +137,10 @@ Nodes (3): Global Logistics / Container Shipping Export, Public Site Hero Banner
 Cohesion: 1.00
 Nodes (3): Aerial Night View of Container Port Terminal, Export/Logistics Industry Branding Theme, Open Graph Social Share Preview Image
 
+### Community 25 - "SubmissionsTab.tsx"
+Cohesion: 0.24
+Nodes (10): ACTION_STATUSES, fmt(), fmtShort(), STATUS_STYLE, STATUS_TABS, statusLabel(), StatusValue, Submission (+2 more)
+
 ## Ambiguous Edges - Review These
 - `npm run dev` → `npm run dev (AI Studio template)`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
@@ -143,7 +148,7 @@ Nodes (3): Aerial Night View of Container Port Terminal, Export/Logistics Indust
   README.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **151 isolated node(s):** `name`, `private`, `version`, `type`, `predev` (+146 more)
+- **155 isolated node(s):** `name`, `private`, `version`, `type`, `predev` (+150 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -154,13 +159,13 @@ _Questions this graph is uniquely positioned to answer:_
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **What is the exact relationship between `Express server (server.ts, port 3000)` and `AI Studio app README`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `Language` connect `Public Site Sections & Static Data` to `Admin Panel Tabs & Utilities`, `Products & Sectors Display`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Why does `Language` connect `Public Site Sections & Static Data` to `Admin Panel Tabs & Utilities`, `SubmissionsTab.tsx`, `Products & Sectors Display`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `Runtime Dependencies` to `Public/Admin UI Shell Components`, `Dev Tooling & Build Dependencies`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Why does `devDependencies` connect `Dev Tooling & Build Dependencies` to `Public/Admin UI Shell Components`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `version` to the rest of the system?**
-  _151 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _155 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Panel Tabs & Utilities` be split into smaller, more focused modules?**
-  _Cohesion score 0.0649692712906058 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07738095238095238 - nodes in this community are weakly interconnected._
