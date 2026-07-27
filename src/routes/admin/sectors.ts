@@ -2,9 +2,15 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from '../../lib/db';
 import { requireAdmin } from '../../middleware/requireAdmin';
+import { asyncHandler } from '../../lib/asyncHandler';
 
 const router = Router();
 router.use(requireAdmin);
+
+const keyProductSchema = z.object({
+  en: z.string().max(200),
+  tr: z.string().max(200),
+});
 
 const sectorSchema = z.object({
   nameEn:        z.string().min(1).max(200),
@@ -12,6 +18,7 @@ const sectorSchema = z.object({
   iconName:      z.string().min(1).max(100),
   descriptionEn: z.string().max(2000).default(''),
   descriptionTr: z.string().max(2000).default(''),
+  keyProducts:   z.array(keyProductSchema).default([]),
   sortOrder:     z.number().int().default(0),
   isActive:      z.boolean().default(true),
 });
@@ -37,7 +44,7 @@ async function uniqueSlug(base: string, excludeId?: number): Promise<string> {
 }
 
 // List sectors (paginated, searchable, includes inactive — for admin)
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', asyncHandler(async (req: Request, res: Response) => {
   const page          = Math.max(1, parseInt(req.query.page as string) || 1);
   const limit         = Math.min(200, parseInt(req.query.limit as string) || 50);
   const search        = req.query.search as string | undefined;
@@ -64,19 +71,19 @@ router.get('/', async (req: Request, res: Response) => {
   ]);
 
   res.json({ sectors, total, page, limit, pages: Math.ceil(total / limit) });
-});
+}));
 
 // Get single sector
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
   const sector = await db.sector.findUnique({ where: { id } });
   if (!sector) { res.status(404).json({ error: 'Not found' }); return; }
   res.json(sector);
-});
+}));
 
 // Create sector
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', asyncHandler(async (req: Request, res: Response) => {
   const result = sectorSchema.safeParse(req.body);
   if (!result.success) {
     res.status(400).json({ error: 'Invalid input', details: result.error.flatten() });
@@ -88,10 +95,10 @@ router.post('/', async (req: Request, res: Response) => {
 
   const sector = await db.sector.create({ data: { ...data, slug } });
   res.status(201).json(sector);
-});
+}));
 
 // Update sector
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -112,9 +119,9 @@ router.put('/:id', async (req: Request, res: Response) => {
 
   const sector = await db.sector.update({ where: { id }, data: { ...data, slug } });
   res.json(sector);
-});
+}));
 
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -131,10 +138,10 @@ router.delete('/:id', async (req: Request, res: Response) => {
   // Already inactive — this is a deliberate second delete, so remove it for good.
   await db.sector.delete({ where: { id } });
   res.json({ success: true, hardDeleted: true });
-});
+}));
 
 // Restore a soft-deleted sector
-router.patch('/:id/restore', async (req: Request, res: Response) => {
+router.patch('/:id/restore', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -143,6 +150,6 @@ router.patch('/:id/restore', async (req: Request, res: Response) => {
 
   const sector = await db.sector.update({ where: { id }, data: { isActive: true } });
   res.json(sector);
-});
+}));
 
 export default router;

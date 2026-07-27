@@ -147,6 +147,8 @@ const DICT: Record<string, Record<Language, string>> = {
   'sectors.addSector':         { en: 'Add Sector',        tr: 'Sektör Ekle' },
   'sectors.searchPlaceholder': { en: 'Search sectors…',   tr: 'Sektör ara…' },
   'sectors.colIcon':           { en: 'Icon',               tr: 'Simge' },
+  'sectors.keyProducts':       { en: 'Core Chemicals (shown on the public sector card)', tr: 'Öne Çıkan Kimyasallar (herkese açık sektör kartında gösterilir)' },
+  'sectors.addKeyProduct':     { en: 'Add key product',   tr: 'Ürün ekle' },
   'sectors.colSector':         { en: 'Sector',             tr: 'Sektör' },
   'sectors.colSort':           { en: 'Sort',               tr: 'Sıra' },
   'sectors.empty':             { en: 'No sectors found',  tr: 'Sektör bulunamadı' },

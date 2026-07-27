@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, FormEvent } from 'react';
 import {
   Compass, Search, Plus, Pencil, Trash2, X, Loader2, Layers,
-  ChevronLeft, ChevronRight, Check, AlertTriangle,
+  ChevronLeft, ChevronRight, Check, AlertTriangle, Minus,
 } from 'lucide-react';
 import { adminFetch } from '../../lib/adminApi';
 import { useToast } from './Toast';
@@ -16,6 +16,11 @@ import { t } from '../../lib/adminTranslations';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
+interface KeyProduct {
+  en: string;
+  tr: string;
+}
+
 interface Sector {
   id: number;
   slug: string;
@@ -24,6 +29,7 @@ interface Sector {
   iconName: string;
   descriptionEn: string;
   descriptionTr: string;
+  keyProducts: KeyProduct[];
   sortOrder: number;
   isActive: boolean;
 }
@@ -41,6 +47,7 @@ interface FormState {
   iconName: string;
   descriptionEn: string;
   descriptionTr: string;
+  keyProducts: KeyProduct[];
   sortOrder: number;
   isActive: boolean;
 }
@@ -48,6 +55,7 @@ interface FormState {
 const EMPTY_FORM: FormState = {
   nameEn: '', nameTr: '', iconName: DEFAULT_ICON_ID,
   descriptionEn: '', descriptionTr: '',
+  keyProducts: [],
   sortOrder: 0,
   isActive: true,
 };
@@ -78,6 +86,7 @@ function SectorModal({
           iconName:      editing.iconName,
           descriptionEn: editing.descriptionEn,
           descriptionTr: editing.descriptionTr,
+          keyProducts:   editing.keyProducts,
           sortOrder:     editing.sortOrder,
           isActive:      editing.isActive,
         }
@@ -92,6 +101,19 @@ function SectorModal({
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
     setForm(prev => ({ ...prev, [k]: v }));
 
+  const setKeyProduct = (i: number, field: keyof KeyProduct, v: string) =>
+    setForm(prev => {
+      const items = [...prev.keyProducts];
+      items[i] = { ...items[i], [field]: v };
+      return { ...prev, keyProducts: items };
+    });
+
+  const addKeyProduct = () =>
+    setForm(prev => ({ ...prev, keyProducts: [...prev.keyProducts, { en: '', tr: '' }] }));
+
+  const removeKeyProduct = (i: number) =>
+    setForm(prev => ({ ...prev, keyProducts: prev.keyProducts.filter((_, idx) => idx !== i) }));
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.nameEn.trim())   { setError(t(lang, 'form.requiredEnglishName')); return; }
@@ -104,6 +126,9 @@ function SectorModal({
         iconName:      form.iconName.trim(),
         descriptionEn: form.descriptionEn.trim(),
         descriptionTr: form.descriptionTr.trim(),
+        keyProducts:   form.keyProducts
+                         .map(kp => ({ en: kp.en.trim(), tr: kp.tr.trim() }))
+                         .filter(kp => kp.en || kp.tr),
         sortOrder:     form.sortOrder,
         isActive:      form.isActive,
       };
@@ -182,6 +207,43 @@ function SectorModal({
                 <label className={LBL}>{t(lang, 'form.descriptionTr')}</label>
                 <textarea rows={3} className={INP} value={form.descriptionTr} onChange={e => set('descriptionTr', e.target.value)} placeholder={t(lang, 'form.turkishDescPh')} />
               </div>
+            </div>
+
+            {/* Key products ("Core Chemicals" tags on the public sector card) */}
+            <div>
+              <label className={LBL}>{t(lang, 'sectors.keyProducts')}</label>
+              <div className="space-y-2">
+                {form.keyProducts.map((kp, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      className={`${INP} flex-1`}
+                      value={kp.en}
+                      onChange={e => setKeyProduct(i, 'en', e.target.value)}
+                      placeholder={t(lang, 'form.englishNamePh')}
+                    />
+                    <input
+                      className={`${INP} flex-1`}
+                      value={kp.tr}
+                      onChange={e => setKeyProduct(i, 'tr', e.target.value)}
+                      placeholder={t(lang, 'form.turkishNamePh')}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeKeyProduct(i)}
+                      className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition shrink-0"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={addKeyProduct}
+                className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover transition"
+              >
+                <Plus className="w-3.5 h-3.5" /> {t(lang, 'sectors.addKeyProduct')}
+              </button>
             </div>
 
             {/* Sort order + Active */}
