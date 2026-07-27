@@ -2,6 +2,8 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from '../../lib/db';
 import { requireAdmin } from '../../middleware/requireAdmin';
+import { asyncHandler } from '../../lib/asyncHandler';
+import { deleteImageByUrl } from '../../lib/cloudinary';
 
 const router = Router();
 router.use(requireAdmin);
@@ -45,7 +47,7 @@ const categorySelect = {
 };
 
 // List categories (including inactive, for admin), optionally scoped to a sector
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', asyncHandler(async (req: Request, res: Response) => {
   const page          = Math.max(1, parseInt(req.query.page as string) || 1);
   const limit         = Math.min(200, parseInt(req.query.limit as string) || 50);
   const search        = req.query.search as string | undefined;
@@ -79,19 +81,19 @@ router.get('/', async (req: Request, res: Response) => {
   ]);
 
   res.json({ categories, total, page, limit, pages: Math.ceil(total / limit) });
-});
+}));
 
 // Get single category
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
   const cat = await db.category.findUnique({ where: { id } });
   if (!cat) { res.status(404).json({ error: 'Not found' }); return; }
   res.json(cat);
-});
+}));
 
 // Create category
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', asyncHandler(async (req: Request, res: Response) => {
   const result = categorySchema.safeParse(req.body);
   if (!result.success) {
     res.status(400).json({ error: 'Invalid input', details: result.error.flatten() });
@@ -103,10 +105,10 @@ router.post('/', async (req: Request, res: Response) => {
 
   const cat = await db.category.create({ data: { ...data, slug }, select: categorySelect });
   res.status(201).json(cat);
-});
+}));
 
 // Update category
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -126,11 +128,18 @@ router.put('/:id', async (req: Request, res: Response) => {
     : existing.slug;
 
   const cat = await db.category.update({ where: { id }, data: { ...data, slug }, select: categorySelect });
+
+  // Best-effort: drop the old Cloudinary asset once it's no longer referenced.
+  // Never blocks the response — a failed cleanup just leaves an orphaned asset.
+  if (existing.imageUrl && existing.imageUrl !== data.imageUrl) {
+    await deleteImageByUrl(existing.imageUrl);
+  }
+
   res.json(cat);
-});
+}));
 
 // Delete category — soft delete first, hard delete (if no products remain) on a deliberate second delete
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -149,11 +158,12 @@ router.delete('/:id', async (req: Request, res: Response) => {
   }
 
   await db.category.delete({ where: { id } });
+  if (existing.imageUrl) await deleteImageByUrl(existing.imageUrl);
   res.json({ success: true, hardDeleted: true });
-});
+}));
 
 // Restore a soft-deleted category
-router.patch('/:id/restore', async (req: Request, res: Response) => {
+router.patch('/:id/restore', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -162,6 +172,6 @@ router.patch('/:id/restore', async (req: Request, res: Response) => {
 
   const cat = await db.category.update({ where: { id }, data: { isActive: true }, select: categorySelect });
   res.json(cat);
-});
+}));
 
 export default router;

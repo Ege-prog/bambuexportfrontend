@@ -1,31 +1,15 @@
 import { Router, Request, Response } from 'express';
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs';
 import { requireAdmin } from '../../middleware/requireAdmin';
+import { asyncHandler } from '../../lib/asyncHandler';
+import { uploadImageBuffer } from '../../lib/cloudinary';
 
 const router = Router();
 router.use(requireAdmin);
 
-const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadsDir),
-  filename: (_req, file, cb) => {
-    const ext  = path.extname(file.originalname).toLowerCase();
-    const base = path.basename(file.originalname, ext)
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '-')
-      .replace(/-+/g, '-')
-      .slice(0, 40);
-    const unique = `${base}-${Date.now()}${ext}`;
-    cb(null, unique);
-  },
-});
-
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024 }, // 8 MB
   fileFilter: (_req, file, cb) => {
     const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
@@ -37,12 +21,22 @@ const upload = multer({
   },
 });
 
-router.post('/', upload.single('image'), (req: Request, res: Response) => {
+router.post('/', upload.single('image'), asyncHandler(async (req: Request, res: Response) => {
   if (!req.file) {
     res.status(400).json({ error: 'No file uploaded' });
     return;
   }
-  res.json({ url: `/uploads/${req.file.filename}` });
-});
+
+  const ext  = path.extname(req.file.originalname).toLowerCase();
+  const base = path.basename(req.file.originalname, ext)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 40);
+  const publicId = `${base}-${Date.now()}`;
+
+  const { url } = await uploadImageBuffer(req.file.buffer, publicId);
+  res.json({ url });
+}));
 
 export default router;
