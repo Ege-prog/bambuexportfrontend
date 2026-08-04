@@ -1,13 +1,14 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../../lib/db';
 import { requireAdmin } from '../../middleware/requireAdmin';
+import { asyncHandler } from '../../lib/asyncHandler';
 
 const router = Router();
 router.use(requireAdmin);
 
 const VALID_STATUSES = ['new', 'read', 'replied', 'archived'] as const;
 
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', asyncHandler(async (req: Request, res: Response) => {
   const page = Math.max(1, parseInt(req.query.page as string) || 1);
   const limit = Math.min(50, parseInt(req.query.limit as string) || 20);
   const status = req.query.status as string | undefined;
@@ -28,9 +29,9 @@ router.get('/', async (req: Request, res: Response) => {
   ]);
 
   res.json({ submissions, total, page, limit, pages: Math.ceil(total / limit) });
-});
+}));
 
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
   const submission = await db.contactSubmission.findUnique({
     where: { id: req.params.id },
     include: {
@@ -54,9 +55,9 @@ router.get('/:id', async (req: Request, res: Response) => {
   }
 
   res.json(submission);
-});
+}));
 
-router.patch('/:id', async (req: Request, res: Response) => {
+router.patch('/:id', asyncHandler(async (req: Request, res: Response) => {
   const { status } = req.body ?? {};
 
   if (!status || !VALID_STATUSES.includes(status)) {
@@ -79,9 +80,9 @@ router.patch('/:id', async (req: Request, res: Response) => {
   });
 
   res.json(updated);
-});
+}));
 
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
   const existing = await db.contactSubmission.findUnique({ where: { id: req.params.id } });
   if (!existing) {
     res.status(404).json({ error: 'Submission not found' });
@@ -90,6 +91,6 @@ router.delete('/:id', async (req: Request, res: Response) => {
 
   await db.contactSubmission.delete({ where: { id: req.params.id } });
   res.json({ success: true });
-});
+}));
 
 export default router;

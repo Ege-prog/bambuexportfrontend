@@ -7,50 +7,6 @@ import { productDetails } from '../data/productDetails';
 import { DynamicIcon } from './DynamicIcon';
 import heroBg from '../assets/images/bambu_hero_banner_1783032713606.jpg';
 
-const categorySectorMap: Record<string, string[]> = {
-  'c-alkoller': ['paint', 'packaging', 'agriculture'],
-  'c-aminler': ['pesticides', 'paint', 'construction_structure'],
-  'c-asitler': ['agriculture', 'pesticides', 'construction_structure'],
-  'c-bitki-koklendirici': ['agriculture'],
-  'c-boya-poliuretan': ['paint', 'plastics'],
-  'c-deterjan-kozmetik': ['packaging'],
-  'c-diger-kimyasallar': ['paint', 'packaging', 'pesticides', 'construction_structure', 'agriculture', 'plastics'],
-  'c-emulgatorler': ['packaging', 'agriculture'],
-  'c-epoksi-seyreltici': ['paint', 'plastics'],
-  'c-epoksi-sertlestirici': ['paint', 'plastics'],
-  'c-epoksi-recineler': ['paint', 'plastics'],
-  'c-esterler': ['paint', 'pesticides'],
-  'c-glikoller': ['paint', 'packaging', 'plastics', 'agriculture'],
-  'c-fatty-asitler': ['plastics', 'packaging'],
-  'c-formamitler': ['pesticides', 'paint'],
-  'c-genel-kimyasallar': ['construction_structure', 'packaging', 'pesticides'],
-  'c-gida-yem': ['agriculture'],
-  'c-gubre-zirai': ['agriculture'],
-  'c-hidrokarbonlar': ['paint', 'plastics'],
-  'c-izosiyanatlar': ['plastics', 'paint'],
-  'c-karisim-ajani': ['paint', 'packaging', 'agriculture'],
-  'c-keklesme-onleyiciler': ['agriculture', 'packaging'],
-  'c-ketonlar': ['paint'],
-  'c-kivam-arttiricilar': ['packaging', 'paint'],
-  'c-klorlu-solventler': ['paint', 'pesticides'],
-  'c-kopuk-kesici': ['construction_structure', 'paint'],
-  'c-koruyucular': ['packaging', 'agriculture'],
-  'c-lignosulfonatlar': ['plastics', 'construction_structure'],
-  'c-mdf-sektoru': ['plastics', 'paint'],
-  'c-nmp': ['plastics', 'paint'],
-  'c-pigmentler': ['paint', 'plastics'],
-  'c-polyoller': ['plastics', 'paint'],
-  'c-recine-sektoru': ['paint', 'plastics'],
-  'c-seyreltme-ajani': ['paint', 'plastics'],
-  'c-silikonlar': ['plastics', 'pesticides'],
-  'c-silikon-yaglari': ['plastics', 'pesticides', 'packaging'],
-  'c-sulfoksitler': ['agriculture'],
-  'c-tasiyici-cozuculer': ['agriculture', 'paint'],
-  'c-tuzlar': ['pesticides', 'construction_structure', 'packaging'],
-  'c-waxlar': ['plastics', 'pesticides'],
-  'c-yaglar': ['pesticides', 'packaging'],
-};
-
 interface ChemicalCategory {
   id: string;
   name_tr: string;
@@ -497,6 +453,10 @@ export default function Products({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ChemicalCategory | null>(null);
   const [liveCategories, setLiveCategories] = useState<ChemicalCategory[]>(categories);
+  // categorySlug -> sectorSlug[], sourced from Category.sectorIds via the DB —
+  // null while unfetched/on error, in which case the sector filter is skipped
+  // (shows all categories) rather than incorrectly hiding everything.
+  const [categorySectorMap, setCategorySectorMap] = useState<Record<string, string[]> | null>(null);
 
   useEffect(() => {
     if (!selectedCategory) return;
@@ -547,6 +507,23 @@ export default function Products({
       });
   }, []);
 
+  useEffect(() => {
+    fetch('/api/public/category-sector-map')
+      .then(r => {
+        if (!r.ok) {
+          console.error(`[Products] category-sector-map responded ${r.status}, sector filter disabled`);
+          return null;
+        }
+        return r.json();
+      })
+      .then((map: Record<string, string[]> | null) => {
+        if (map) setCategorySectorMap(map);
+      })
+      .catch((err) => {
+        console.error('[Products] Failed to load category-sector map, sector filter disabled:', err);
+      });
+  }, []);
+
   const filteredCategories = liveCategories.filter((cat) => {
     const term = searchTerm.toLowerCase();
     const name = lang === 'en' ? cat.name_en : cat.name_tr;
@@ -559,7 +536,8 @@ export default function Products({
       examples.some((ex) => ex.toLowerCase().includes(term))
     );
 
-    const matchesSector = !selectedSectorId || selectedSectorId === 'all' || categorySectorMap[cat.id]?.includes(selectedSectorId);
+    const matchesSector = !selectedSectorId || selectedSectorId === 'all' || !categorySectorMap ||
+      (categorySectorMap[cat.id]?.includes(selectedSectorId) ?? false);
 
     return matchesSearch && matchesSector;
   });

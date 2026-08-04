@@ -2,10 +2,18 @@ import { Router, Request, Response } from 'express';
 import { db } from '../lib/db';
 import { sendContactNotification } from '../lib/email';
 import { contactSchema } from '../validation/contact';
+import { asyncHandler } from '../lib/asyncHandler';
+import { rateLimit } from '../lib/rateLimit';
 
 const router = Router();
 
-router.post('/', async (req: Request, res: Response) => {
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: 'Too many submissions. Please try again later.',
+});
+
+router.post('/', contactLimiter, asyncHandler(async (req: Request, res: Response) => {
   const result = contactSchema.safeParse(req.body);
 
   if (!result.success) {
@@ -37,6 +45,6 @@ router.post('/', async (req: Request, res: Response) => {
     console.error('[contact] DB error:', err);
     res.status(500).json({ error: 'Failed to save submission' });
   }
-});
+}));
 
 export default router;

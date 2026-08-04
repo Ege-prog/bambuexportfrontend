@@ -1,7 +1,9 @@
 import { Router, Request, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import { db } from '../../lib/db';
 import { requireAdmin } from '../../middleware/requireAdmin';
 import { productSchema } from '../../validation/product';
+import { asyncHandler } from '../../lib/asyncHandler';
 
 const router = Router();
 router.use(requireAdmin);
@@ -26,7 +28,7 @@ async function uniqueSlug(base: string, excludeId?: number): Promise<string> {
   return slug;
 }
 
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', asyncHandler(async (req: Request, res: Response) => {
   const page = Math.max(1, parseInt(req.query.page as string) || 1);
   const limit = Math.min(100, parseInt(req.query.limit as string) || 20);
   const search = req.query.search as string | undefined;
@@ -58,9 +60,9 @@ router.get('/', async (req: Request, res: Response) => {
   ]);
 
   res.json({ products, total, page, limit, pages: Math.ceil(total / limit) });
-});
+}));
 
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -71,9 +73,9 @@ router.get('/:id', async (req: Request, res: Response) => {
 
   if (!product) { res.status(404).json({ error: 'Product not found' }); return; }
   res.json(product);
-});
+}));
 
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', asyncHandler(async (req: Request, res: Response) => {
   const result = productSchema.safeParse(req.body);
   if (!result.success) {
     res.status(400).json({ error: 'Invalid input', details: result.error.flatten() });
@@ -83,11 +85,13 @@ router.post('/', async (req: Request, res: Response) => {
   const data = result.data;
   const slug = await uniqueSlug(toSlug(data.nameEn));
 
-  const product = await db.product.create({ data: { ...data, slug } });
+  const product = await db.product.create({
+    data: { ...data, slug } as Prisma.ProductUncheckedCreateInput,
+  });
   res.status(201).json(product);
-});
+}));
 
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -108,9 +112,9 @@ router.put('/:id', async (req: Request, res: Response) => {
 
   const product = await db.product.update({ where: { id }, data: { ...data, slug } });
   res.json(product);
-});
+}));
 
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -129,9 +133,9 @@ router.delete('/:id', async (req: Request, res: Response) => {
   await db.contactSubmission.updateMany({ where: { productId: id }, data: { productId: null } });
   await db.product.delete({ where: { id } });
   res.json({ success: true, hardDeleted: true });
-});
+}));
 
-router.patch('/:id/restore', async (req: Request, res: Response) => {
+router.patch('/:id/restore', asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: 'Invalid id' }); return; }
 
@@ -140,6 +144,6 @@ router.patch('/:id/restore', async (req: Request, res: Response) => {
 
   const product = await db.product.update({ where: { id }, data: { isActive: true } });
   res.json(product);
-});
+}));
 
 export default router;

@@ -3,6 +3,8 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { db } from '../../lib/db';
+import { asyncHandler } from '../../lib/asyncHandler';
+import { rateLimit } from '../../lib/rateLimit';
 
 const router = Router();
 
@@ -14,7 +16,19 @@ function issueAccessToken(adminId: number, email: string, role: string): string 
   return jwt.sign({ adminId, email, role }, process.env.JWT_SECRET!, { expiresIn: '15m' });
 }
 
-router.post('/login', async (req: Request, res: Response) => {
+// Bcrypt hash of a value nobody can type as a real password — compared
+// against on a login attempt for an email that doesn't exist, so the
+// response takes the same amount of time either way and doesn't leak
+// which admin emails exist via a timing difference.
+const DUMMY_HASH = '$2a$12$C6UzMDM.H6dfI/f/IKcEeOZK5UZQwXGxK4T3q2wtdkvXKt3v1jY6O';
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many login attempts. Please try again later.',
+});
+
+router.post('/login', loginLimiter, asyncHandler(async (req: Request, res: Response) => {
   const { email, password } = req.body ?? {};
 
   if (!email || !password) {
@@ -24,13 +38,8 @@ router.post('/login', async (req: Request, res: Response) => {
 
   const admin = await db.adminUser.findUnique({ where: { email } });
 
-  if (!admin || !admin.isActive) {
-    res.status(401).json({ error: 'Invalid credentials' });
-    return;
-  }
-
-  const valid = await bcrypt.compare(password, admin.passwordHash);
-  if (!valid) {
+  const valid = await bcrypt.compare(password, admin?.passwordHash ?? DUMMY_HASH);
+  if (!admin || !admin.isActive || !valid) {
     res.status(401).json({ error: 'Invalid credentials' });
     return;
   }
@@ -53,9 +62,9 @@ router.post('/login', async (req: Request, res: Response) => {
     refreshToken: rawToken,
     admin: { id: admin.id, email: admin.email, fullName: admin.fullName, role: admin.role },
   });
-});
+}));
 
-router.post('/refresh', async (req: Request, res: Response) => {
+router.post('/refresh', asyncHandler(async (req: Request, res: Response) => {
   const { refreshToken } = req.body ?? {};
 
   if (!refreshToken) {
@@ -85,9 +94,9 @@ router.post('/refresh', async (req: Request, res: Response) => {
   );
 
   res.json({ accessToken });
-});
+}));
 
-router.post('/logout', async (req: Request, res: Response) => {
+router.post('/logout', asyncHandler(async (req: Request, res: Response) => {
   const { refreshToken } = req.body ?? {};
 
   if (!refreshToken) {
@@ -101,6 +110,6 @@ router.post('/logout', async (req: Request, res: Response) => {
   });
 
   res.json({ success: true });
-});
+}));
 
 export default router;

@@ -9,12 +9,12 @@ const db = new PrismaClient({ adapter });
 // ── Sectors ──────────────────────────────────────────────────────────────────
 
 const SECTORS = [
-  { slug: 'agriculture',          nameEn: 'Agriculture',           nameTr: 'Tarım',       iconName: 'sprout',     descriptionEn: 'Specialized plant nutrition ingredients, organic aids, and raw materials for high-yield, sustainable agricultural production.', descriptionTr: 'Yüksek verimli ve sürdürülebilir tarımsal üretim için özel bitki besleme elementleri, organik girdiler ve hammaddeler.', sortOrder: 1 },
-  { slug: 'pesticides',           nameEn: 'Pesticides',            nameTr: 'Zirai İlaç',  iconName: 'shield',     descriptionEn: 'High-purity organic acids, neutralising agents, and amine intermediates for modern crop protection and pesticide formulation.', descriptionTr: 'Modern bitki koruma ve zirai ilaç formülasyonları için yüksek saflıkta organik asitler, nötralizasyon ajanları ve amin ara ürünleri.', sortOrder: 2 },
-  { slug: 'paint',                nameEn: 'Paint',                 nameTr: 'Boya',        iconName: 'paintbrush', descriptionEn: 'Premium solvents, binders, organic pigments, and curing agents for industrial paints, protective coatings, and printing inks.', descriptionTr: 'Endüstriyel boyalar, koruyucu kaplamalar ve matbaa mürekkepleri için birinci sınıf solventler, bağlayıcılar, organik pigmentler ve sertleştiriciler.', sortOrder: 3 },
-  { slug: 'plastics',             nameEn: 'Plastics',              nameTr: 'Plastik',     iconName: 'cpu',        descriptionEn: 'Saturated fatty acids, high-efficiency plasticizers, and solid resins optimizing the processing and durability of polymers.', descriptionTr: 'Polimerlerin işlenmesini ve dayanıklılığını optimize eden doymuş yağ asitleri, yüksek verimli plastikleştiriciler ve katı reçineler.', sortOrder: 4 },
-  { slug: 'packaging',            nameEn: 'Packaging',             nameTr: 'Ambalaj',     iconName: 'layers',     descriptionEn: 'Primary chemical raw materials, active surfactants, and sanitizing agents for packaging production and synthetic coatings.', descriptionTr: 'Ambalaj üretimi ve sentetik kaplamalar için birincil kimyasal hammaddeler, aktif sürfaktanlar ve gıda ambalaj koruyucu ajanlar.', sortOrder: 5 },
-  { slug: 'construction_structure', nameEn: 'Construction & Structure', nameTr: 'Yapı', iconName: 'building', descriptionEn: 'Water treatment polymers, powerful oxidizing/reducing agents, and processing chemicals for building and infrastructure materials.', descriptionTr: 'Yapı ve altyapı malzemeleri için su arıtma polimerleri, güçlü oksitleyici/indirgeyici ajanlar ve proses kimyasalları.', sortOrder: 6 },
+  { slug: 'agriculture',          nameEn: 'Agriculture',           nameTr: 'Tarım',       iconName: 'sprout',     descriptionEn: 'Specialized plant nutrition ingredients, organic aids, and raw materials for high-yield, sustainable agricultural production.', descriptionTr: 'Yüksek verimli ve sürdürülebilir tarımsal üretim için özel bitki besleme elementleri, organik girdiler ve hammaddeler.', sortOrder: 1, keyProducts: [{ en: 'Citric Acid', tr: 'Sitrik Asit' }, { en: 'Glycerin USP', tr: 'Gliserin USP' }, { en: 'Propylene Glycol', tr: 'Propilen Glikol' }, { en: 'Sodium Benzoate', tr: 'Sodyum Benzoat' }] },
+  { slug: 'pesticides',           nameEn: 'Pesticides',            nameTr: 'Zirai İlaç',  iconName: 'shield',     descriptionEn: 'High-purity organic acids, neutralising agents, and amine intermediates for modern crop protection and pesticide formulation.', descriptionTr: 'Modern bitki koruma ve zirai ilaç formülasyonları için yüksek saflıkta organik asitler, nötralizasyon ajanları ve amin ara ürünleri.', sortOrder: 2, keyProducts: [{ en: 'Formic Acid 85%', tr: 'Formik Asit %85' }, { en: 'Acetic Acid Glacial', tr: 'Asetik Asit Glasiyel' }, { en: 'Monoethanolamine (MEA)', tr: 'Monoetanolamin (MEA)' }, { en: 'Triethanolamine (TEA)', tr: 'Trietanolamin (TEA)' }] },
+  { slug: 'paint',                nameEn: 'Paint',                 nameTr: 'Boya',        iconName: 'paintbrush', descriptionEn: 'Premium solvents, binders, organic pigments, and curing agents for industrial paints, protective coatings, and printing inks.', descriptionTr: 'Endüstriyel boyalar, koruyucu kaplamalar ve matbaa mürekkepleri için birinci sınıf solventler, bağlayıcılar, organik pigmentler ve sertleştiriciler.', sortOrder: 3, keyProducts: [{ en: 'Titanium Dioxide', tr: 'Titanyum Dioksit' }, { en: 'Liquid Epoxy Resin', tr: 'Sıvı Epoksi Reçine' }, { en: 'Butyl Acetate', tr: 'Butil Asetat' }, { en: 'Methyl Ethyl Ketone', tr: 'Metil Etil Keton' }, { en: 'Organic Pigments', tr: 'Organik Pigmentler' }] },
+  { slug: 'plastics',             nameEn: 'Plastics',              nameTr: 'Plastik',     iconName: 'cpu',        descriptionEn: 'Saturated fatty acids, high-efficiency plasticizers, and solid resins optimizing the processing and durability of polymers.', descriptionTr: 'Polimerlerin işlenmesini ve dayanıklılığını optimize eden doymuş yağ asitleri, yüksek verimli plastikleştiriciler ve katı reçineler.', sortOrder: 4, keyProducts: [{ en: 'Stearic Acid', tr: 'Stearik Asit' }, { en: 'Dioctyl Phthalate (DOP)', tr: 'Dioktil Fitalat (DOP)' }, { en: 'Solid Epoxy Resin', tr: 'Katı Epoksi Reçine' }] },
+  { slug: 'packaging',            nameEn: 'Packaging',             nameTr: 'Ambalaj',     iconName: 'layers',     descriptionEn: 'Primary chemical raw materials, active surfactants, and sanitizing agents for packaging production and synthetic coatings.', descriptionTr: 'Ambalaj üretimi ve sentetik kaplamalar için birincil kimyasal hammaddeler, aktif sürfaktanlar ve gıda ambalaj koruyucu ajanlar.', sortOrder: 5, keyProducts: [{ en: 'SLES 70%', tr: 'SLES %70' }, { en: 'LABSA 96%', tr: 'LABSA %96' }, { en: 'Isopropyl Alcohol (IPA)', tr: 'İzopropil Alkol (IPA)' }] },
+  { slug: 'construction_structure', nameEn: 'Construction & Structure', nameTr: 'Yapı', iconName: 'building', descriptionEn: 'Water treatment polymers, powerful oxidizing/reducing agents, and processing chemicals for building and infrastructure materials.', descriptionTr: 'Yapı ve altyapı malzemeleri için su arıtma polimerleri, güçlü oksitleyici/indirgeyici ajanlar ve proses kimyasalları.', sortOrder: 6, keyProducts: [{ en: 'Polyaluminum Chloride (PAC)', tr: 'Polialüminyum Klorür (PAC)' }, { en: 'Hydrogen Peroxide 50%', tr: 'Hidrojen Peroksit %50' }, { en: 'Activated Carbon', tr: 'Aktif Karbon' }] },
 ];
 
 // ── Categories ────────────────────────────────────────────────────────────────
@@ -244,8 +244,8 @@ async function main() {
   for (const s of SECTORS) {
     const sector = await db.sector.upsert({
       where: { slug: s.slug },
-      update: { nameEn: s.nameEn, nameTr: s.nameTr, iconName: s.iconName, descriptionEn: s.descriptionEn, descriptionTr: s.descriptionTr, sortOrder: s.sortOrder },
-      create: { slug: s.slug, nameEn: s.nameEn, nameTr: s.nameTr, iconName: s.iconName, descriptionEn: s.descriptionEn, descriptionTr: s.descriptionTr, sortOrder: s.sortOrder },
+      update: { nameEn: s.nameEn, nameTr: s.nameTr, iconName: s.iconName, descriptionEn: s.descriptionEn, descriptionTr: s.descriptionTr, keyProducts: s.keyProducts, sortOrder: s.sortOrder },
+      create: { slug: s.slug, nameEn: s.nameEn, nameTr: s.nameTr, iconName: s.iconName, descriptionEn: s.descriptionEn, descriptionTr: s.descriptionTr, keyProducts: s.keyProducts, sortOrder: s.sortOrder },
     });
     sectorMap[s.slug] = sector.id;
   }
@@ -278,6 +278,16 @@ async function main() {
 
   // 4. Admin user
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'admin@bambuexport.com.tr';
+  // The fallback password below is public (committed in .env.example / CLAUDE.md),
+  // so it must never be used outside local development — refuse to seed a
+  // production database with it instead of silently creating a well-known
+  // admin account.
+  if (process.env.NODE_ENV === 'production' && !process.env.SEED_ADMIN_PASSWORD) {
+    throw new Error(
+      'SEED_ADMIN_PASSWORD must be set explicitly when seeding a production database ' +
+      '— refusing to create the admin account with the public default password.'
+    );
+  }
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? 'BambuAdmin2024!';
   const passwordHash = await bcrypt.hash(adminPassword, 12);
   await db.adminUser.upsert({

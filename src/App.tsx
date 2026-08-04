@@ -4,8 +4,8 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import Sectors from './components/Sectors';
 import BackToTop from './components/BackToTop';
-import { products, sectors, translations } from './data';
-import { Language, QuoteSubmission } from './types';
+import { products, translations } from './data';
+import { Language, QuoteSubmission, Sector } from './types';
 import { ShieldAlert, Globe, Home, LayoutGrid, Package, Mail } from 'lucide-react';
 import { syncSiteUrlTags } from './lib/seo';
 
@@ -54,6 +54,20 @@ export default function App() {
   });
   const [selectedSectorId, setSelectedSectorId] = useState<string>('');
   const [selectedRfqProductId, setSelectedRfqProductId] = useState<string>('');
+
+  // Sectors are fully DB-driven — fetched once on mount instead of a static
+  // import, so admin-created/edited sectors appear on the public site
+  // without a code change or redeploy.
+  const [sectors, setSectors] = useState<Sector[] | null>(null);
+  useEffect(() => {
+    fetch('/api/public/sectors')
+      .then(r => {
+        if (!r.ok) { console.error(`[App] /api/public/sectors responded ${r.status}`); return null; }
+        return r.json();
+      })
+      .then((data: Sector[] | null) => { if (data) setSectors(data); })
+      .catch(err => console.error('[App] Failed to load sectors:', err));
+  }, []);
 
   // Lazy sections mount once visited, then stay mounted (display:none toggle
   // preserves their local state, e.g. search filters / form inputs) — this
@@ -227,13 +241,17 @@ export default function App() {
                 onRequestQuote={handleRequestQuote}
                 setActiveSection={handleNavigate}
               />
-              <Sectors
-                lang={lang}
-                sectors={sectors}
-                translations={translations}
-                setSelectedSectorId={setSelectedSectorId}
-                setActiveSection={handleNavigate}
-              />
+              {sectors === null ? (
+                <SectionFallback />
+              ) : (
+                <Sectors
+                  lang={lang}
+                  sectors={sectors}
+                  translations={translations}
+                  setSelectedSectorId={setSelectedSectorId}
+                  setActiveSection={handleNavigate}
+                />
+              )}
             </div>
 
             <div id="dump-products" style={{ display: activeSection === 'products' ? 'block' : 'none' }}>
@@ -242,7 +260,7 @@ export default function App() {
                   <Products
                     lang={lang}
                     products={products}
-                    sectors={sectors}
+                    sectors={sectors ?? []}
                     translations={translations}
                     selectedSectorId={selectedSectorId}
                     setSelectedSectorId={setSelectedSectorId}
@@ -364,7 +382,7 @@ export default function App() {
                 {lang === 'en' ? 'Sectors' : 'Sektörler'}
               </h4>
               <ul className="space-y-2 text-xs">
-                {sectors.map((s) => (
+                {(sectors ?? []).map((s) => (
                   <li key={s.id}>
                     <button
                       id={`footer-sector-link-${s.id}`}

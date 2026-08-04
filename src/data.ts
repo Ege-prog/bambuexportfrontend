@@ -1,67 +1,8 @@
-import { Product, Sector, TranslationDictionary } from './types';
+import { Product, TranslationDictionary } from './types';
 
-export const sectors: Sector[] = [
-  {
-    id: 'agriculture',
-    name_en: 'Agriculture',
-    name_tr: 'Tarım',
-    iconName: 'sprout',
-    description_en: 'Specialized plant nutrition ingredients, organic aids, and raw materials for high-yield, sustainable agricultural production.',
-    description_tr: 'Yüksek verimli ve sürdürülebilir tarımsal üretim için özel bitki besleme elementleri, organik girdiler ve hammaddeler.',
-    keyProducts_en: ['Citric Acid', 'Glycerin USP', 'Propylene Glycol', 'Sodium Benzoate'],
-    keyProducts_tr: ['Sitrik Asit', 'Gliserin USP', 'Propilen Glikol', 'Sodyum Benzoat']
-  },
-  {
-    id: 'pesticides',
-    name_en: 'Pesticides',
-    name_tr: 'Zirai İlaç',
-    iconName: 'shield',
-    description_en: 'High-purity organic acids, neutralising agents, and amine intermediates for modern crop protection and pesticide formulation.',
-    description_tr: 'Modern bitki koruma ve zirai ilaç formülasyonları için yüksek saflıkta organik asitler, nötralizasyon ajanları ve amin ara ürünleri.',
-    keyProducts_en: ['Formic Acid 85%', 'Acetic Acid Glacial', 'Monoethanolamine (MEA)', 'Triethanolamine (TEA)'],
-    keyProducts_tr: ['Formik Asit %85', 'Asetik Asit Glasiyel', 'Monoetanolamin (MEA)', 'Trietanolamin (TEA)']
-  },
-  {
-    id: 'paint',
-    name_en: 'Paint',
-    name_tr: 'Boya',
-    iconName: 'paintbrush',
-    description_en: 'Premium solvents, binders, organic pigments, and curing agents for industrial paints, protective coatings, and printing inks.',
-    description_tr: 'Endüstriyel boyalar, koruyucu kaplamalar ve matbaa mürekkepleri için birinci sınıf solventler, bağlayıcılar, organik pigmentler ve sertleştiriciler.',
-    keyProducts_en: ['Titanium Dioxide', 'Liquid Epoxy Resin', 'Butyl Acetate', 'Methyl Ethyl Ketone', 'Organic Pigments'],
-    keyProducts_tr: ['Titanyum Dioksit', 'Sıvı Epoksi Reçine', 'Butil Asetat', 'Metil Etil Keton', 'Organik Pigmentler']
-  },
-  {
-    id: 'plastics',
-    name_en: 'Plastics',
-    name_tr: 'Plastik',
-    iconName: 'cpu',
-    description_en: 'Saturated fatty acids, high-efficiency plasticizers, and solid resins optimizing the processing and durability of polymers.',
-    description_tr: 'Polimerlerin işlenmesini ve dayanıklılığını optimize eden doymuş yağ asitleri, yüksek verimli plastikleştiriciler ve katı reçineler.',
-    keyProducts_en: ['Stearic Acid', 'Dioctyl Phthalate (DOP)', 'Solid Epoxy Resin'],
-    keyProducts_tr: ['Stearik Asit', 'Dioktil Fitalat (DOP)', 'Katı Epoksi Reçine']
-  },
-  {
-    id: 'packaging',
-    name_en: 'Packaging',
-    name_tr: 'Ambalaj',
-    iconName: 'layers',
-    description_en: 'Primary chemical raw materials, active surfactants, and sanitizing agents for packaging production and synthetic coatings.',
-    description_tr: 'Ambalaj üretimi ve sentetik kaplamalar için birincil kimyasal hammaddeler, aktif sürfaktanlar ve gıda ambalaj koruyucu ajanları.',
-    keyProducts_en: ['SLES 70%', 'LABSA 96%', 'Isopropyl Alcohol (IPA)'],
-    keyProducts_tr: ['SLES %70', 'LABSA %96', 'İzopropil Alkol (IPA)']
-  },
-  {
-    id: 'construction_structure',
-    name_en: 'Construction & Structure',
-    name_tr: 'Yapı',
-    iconName: 'building',
-    description_en: 'Water treatment polymers, powerful oxidizing/reducing agents, and processing chemicals for building and infrastructure materials.',
-    description_tr: 'Yapı ve altyapı malzemeleri için su arıtma polimerleri, güçlü oksitleyici/indirgeyici ajanlar ve proses kimyasalları.',
-    keyProducts_en: ['Polyaluminum Chloride (PAC)', 'Hydrogen Peroxide 50%', 'Activated Carbon'],
-    keyProducts_tr: ['Polialüminyum Klorür (PAC)', 'Hidrojen Peroksit %50', 'Aktif Karbon']
-  }
-];
+// Sectors are fully DB-driven — see GET /api/public/sectors — no static
+// fallback here. Removing this array is what makes a sector created in the
+// admin panel appear on the public site without a code change.
 
 export const products: Product[] = [
   {
